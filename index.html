@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>จิตรกรนิ้วโป้ง</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--card:#161d36;--ink:#f4f6ff;--mute:#9aa5cf;--gold:#ffc83d;--c0:#ef4444;--c1:#3b82f6;--c2:#d97706;--c3:#16a34a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Kanit',system-ui,sans-serif;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+input{font-family:inherit}
+canvas{background:#fff;display:block}
+/* ---------- phone ---------- */
+.p{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px;padding-top:calc(10px + env(safe-area-inset-top));max-width:560px;margin:0 auto;gap:8px}
+.top{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.p input{width:100%;padding:14px;border-radius:14px;border:2px solid #2a3560;background:#0f1530;color:var(--ink);font-size:20px}
+.pbtn{padding:16px;border-radius:16px;font-size:21px;font-weight:600;background:var(--gold);color:#201800}
+.big{font-size:60px;font-weight:800;text-align:center;line-height:1.15}
+.mid{font-size:21px;text-align:center}
+.mute{color:var(--mute)}.pts{color:var(--gold)}.err{color:#ff9a9a}
+.opts{display:grid;gap:12px}
+.opt{padding:20px 14px;border-radius:16px;font-size:21px;font-weight:600;text-align:left;color:#fff;min-height:74px}
+.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
+.tag{border-radius:12px;padding:2px 10px;color:#fff;font-weight:600}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.teams button{padding:22px 8px;border-radius:16px;font-size:22px;font-weight:600;color:#fff;overflow-wrap:anywhere}
+.word{display:flex;justify-content:space-between;align-items:center;gap:8px}.word b{font-size:28px;color:var(--gold);line-height:1.2}
+#pad{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:14px;align-self:center;width:min(100%,calc(100dvh - 318px));min-width:240px;aspect-ratio:1}
+.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.pal button{aspect-ratio:1;border-radius:50%;border:3px solid transparent}.pal button.on{border-color:var(--gold);transform:scale(1.15)}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tools button{background:#222c55;border-radius:12px;height:46px;font-size:15px;display:flex;align-items:center;justify-content:center}.tools button.on{outline:3px solid var(--gold)}.tools i{display:block;border-radius:50%;background:#fff}
+.bar{height:10px;border-radius:6px;background:#222c55;overflow:hidden;flex:none}.bar i{display:block;height:100%;background:var(--gold);width:100%}
+/* ---------- TV ---------- */
+.h{height:100vh;padding:1.4vw 2.5vw;display:flex;flex-direction:column;overflow:hidden;gap:1vw}
+.hd{display:flex;justify-content:space-between;color:var(--mute);font-size:1.6vw}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.4vw}
+.h h1{font-size:4.6vw;margin:0;text-align:center;font-weight:800;line-height:1.3}
+.sub{font-size:2.2vw;text-align:center;color:var(--mute)}
+.ctl{display:flex;gap:.8vw;justify-content:flex-end;align-items:center;font-size:1.2vw;color:var(--mute)}
+.ctl button,.mini{background:#222c55;padding:.45vw 1.2vw;border-radius:.8vw;font-size:1.4vw}
+.h .tbar{height:1vw;border-radius:1vw;background:#222c55;overflow:hidden}.h .tbar i{display:block;height:100%;background:var(--gold);width:100%}
+.lobby{display:grid;grid-template-columns:27vw 1fr;gap:2.5vw;align-items:center;min-height:0;height:100%}
+.codebox{text-align:center}.code{font-size:6.5vw;font-weight:800;letter-spacing:.6vw;color:var(--gold);line-height:1.2}
+#qr{display:inline-block;background:#fff;padding:1vw;border-radius:1.2vw}#qr img,#qr canvas{width:19vw!important;height:19vw!important}
+.lright{display:flex;flex-direction:column;gap:.8vw;min-height:0;max-height:100%}
+.set{display:flex;gap:.8vw;justify-content:center;align-items:center;font-size:1.7vw;flex-wrap:wrap}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw;overflow:auto;min-height:0}
+.col{border:.2vw solid;border-radius:1vw;padding:.5vw;display:flex;flex-direction:column;gap:.3vw;text-align:center;font-size:1.6vw;font-weight:600;align-content:start}
+.col .nm{background:#222c55;border-radius:2vw;font-size:1.35vw;padding:.1vw .6vw;font-weight:400}
+.col .th{background:none;font-size:1.7vw;font-weight:800;overflow-wrap:anywhere}
+.stage{display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:center}
+.stage canvas{height:70vh;width:70vh;border-radius:1.5vw}
+.side{display:flex;flex-direction:column;gap:1.3vw;min-width:0}
+.o{padding:1.4vw 1.8vw;border-radius:1.3vw;font-size:2.8vw;font-weight:600;color:#fff}
+.o b{float:right}.o.dim{opacity:.25}.o.win{outline:.45vw solid #fff}
+.lb{display:flex;flex-direction:column;gap:.45vw;width:80vw;margin:0 auto}
+.row{display:grid;grid-template-columns:3vw 20vw 1fr 14vw;gap:1vw;align-items:center;font-size:1.9vw}
+.row>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{height:1.8vw;border-radius:1vw;background:#222c55;overflow:hidden}.row .t i{display:block;height:100%}
+.row .v{text-align:right;font-weight:600}.gain{color:#6ee7a0;font-size:1.4vw}
+.final{display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:end}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:1vw;height:24vw}
+.pod div{width:13vw;border-radius:1.2vw 1.2vw 0 0;text-align:center;padding:1vw .4vw;font-size:2vw;font-weight:800;color:#111;overflow:hidden;overflow-wrap:anywhere;line-height:1.25}
+.pod small{display:block;font-size:1.5vw;font-weight:400}
+.final .lb{width:100%}.final .row{grid-template-columns:3vw 14vw 1fr 8vw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+'use strict';
+/* ================= CONFIG (แก้คำลับได้ที่นี่) ================= */
+const VERSION='v1';
+const SB_URL='https://albvytarofqtxbtdjhlx.supabase.co';
+const SB_KEY='sb_publishable_c4iHi3ZRxbscY2YFJUUWAw_Je59_knw';
+const DRAW_MS=90000, GATHER_MS=5000, REVEAL_MS=7000, ARTIST_PTS=300;
+/* 10 หมวด หมวดละ 20 คำ ตัวเลือกหลอกจะสุ่มจากหมวดเดียวกัน */
+const BANK=[
+ 'ช้าง ม้า ควาย ยีราฟ แมว หมา กระต่าย หมู ไก่ เป็ด ลิง สิงโต เสือ งู เต่า กบ จระเข้ เพนกวิน นกฮูก อูฐ',
+ 'ปลาหมึก ปลาฉลาม ปลาวาฬ โลมา ปู กุ้ง หอยทาก ดาวทะเล แมงกะพรุน ม้าน้ำ ผีเสื้อ ผึ้ง มด แมงมุม ยุง แมลงปอ เต่าทอง แมงป่อง ค้างคาว หนอน',
+ 'กล้วย สับปะรด แตงโม ทุเรียน มะพร้าว องุ่น สตรอว์เบอร์รี ส้ม มังคุด เงาะ มะม่วง แครอท ข้าวโพด เห็ด พริก ฟักทอง มะเขือเทศ แอปเปิล เชอร์รี กระเทียม',
+ 'พิซซ่า แฮมเบอร์เกอร์ ไอศกรีม เค้กวันเกิด ส้มตำ ไข่ดาว ก๋วยเตี๋ยว ซูชิ โดนัท ชานมไข่มุก หมูกระทะ ลูกชิ้นปิ้ง ป๊อปคอร์น ขนมปัง ไส้กรอก น้ำแข็งไส เฟรนช์ฟรายส์ ข้าวหลาม อมยิ้ม คุกกี้',
+ 'ร่ม แว่นตา นาฬิกา กรรไกร ค้อน กุญแจ โทรศัพท์ โทรทัศน์ ตู้เย็น พัดลม แปรงสีฟัน หมอน เก้าอี้ หลอดไฟ เทียน กระเป๋านักเรียน ดินสอ ไม้บรรทัด หม้อ ไม้กวาด',
+ 'รถยนต์ รถตุ๊กตุ๊ก จักรยาน มอเตอร์ไซค์ เรือใบ เครื่องบิน เฮลิคอปเตอร์ จรวด รถไฟ รถดับเพลิง รถพยาบาล เรือดำน้ำ บอลลูน สเก็ตบอร์ด รถบรรทุก รถบัส ร่มชูชีพ จานบิน รถแทรกเตอร์ กระเช้าลอยฟ้า',
+ 'ภูเขา ภูเขาไฟ น้ำตก ทะเล เกาะ พระอาทิตย์ พระจันทร์ ดาวตก รุ้งกินน้ำ ฝนตก ฟ้าผ่า พายุหมุน ต้นมะพร้าว ดอกทานตะวัน กระบองเพชร ดอกบัว ใบไม้ กองไฟ ตุ๊กตาหิมะ น้ำท่วม',
+ 'วัด โรงเรียน โรงพยาบาล บ้านทรงไทย ปราสาท ตึกระฟ้า ประภาคาร สะพาน เต็นท์ กังหันลม สนามฟุตบอล สระว่ายน้ำ ชิงช้าสวรรค์ รถไฟเหาะ พีระมิด หอไอเฟล ตลาดน้ำ ห้องน้ำ กระท่อม อิกลู',
+ 'ว่ายน้ำ นอนกรน ร้องไห้ หัวเราะ ตกปลา ถ่ายรูป เล่นกีตาร์ เตะฟุตบอล ชกมวย โยคะ ปีนต้นไม้ แปรงฟัน สระผม ล้างจาน อ่านหนังสือ กระโดดเชือก เล่นว่าว ดำน้ำ เต้นรำ ขี่ม้า',
+ 'พลุ ของขวัญ ต้นคริสต์มาส ซานตาคลอส นางเงือก มังกร หุ่นยนต์ มนุษย์ต่างดาว ผีกระสือ แม่มด โจรสลัด มงกุฎ ยูนิคอร์น ไดโนเสาร์ นินจา นักบินอวกาศ ตัวตลก แวมไพร์ กลองยาว กระทง'
+].map(s=>s.split(' '));
+const WORDS=BANK.flatMap((g,c)=>g.map(w=>({w,c})));
+const COLORS=['#111827','#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7','#92400e','#ffffff'];
+const SIZES=[7,16,34];
+const TCOL=['#ef4444','#3b82f6','#16a34a','#d97706','#a855f7','#0891b2','#db2777','#65a30d'];
+const SHAPES=['▲','◆','●','■'];
+
+/* ================= helpers ================= */
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const debounce=(f,ms)=>{let t;return()=>{clearTimeout(t);t=setTimeout(f,ms)}};
+const keyOf=(r,idx)=>r*1000+idx;
+function drawStrokes(cv,strokes){
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  x.lineCap='round';x.lineJoin='round';
+  for(const s of strokes||[])drawOne(x,s);
+}
+function drawOne(x,s){
+  const p=s.p;x.strokeStyle=x.fillStyle=COLORS[s.c]||'#111';x.lineWidth=SIZES[s.w]||16;
+  if(p.length<4){x.beginPath();x.arc(p[0],p[1],x.lineWidth/2,0,7);x.fill();return}
+  x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke();
+}
+/* สุ่มคำให้คนที่ยังไม่มีคำ ไม่ซ้ำกับคำที่เคยแจกแล้ว */
+function assignWords(ids,words,used){
+  words={...words};used=used.slice();
+  const need=ids.filter(id=>words[id]==null);
+  let free=shuffle(WORDS.map((_,i)=>i).filter(i=>!used.includes(i)));
+  if(free.length<need.length){used=Object.values(words);free=shuffle(WORDS.map((_,i)=>i).filter(i=>!used.includes(i)))}
+  need.forEach(id=>{const w=free.pop();words[id]=w;used.push(w)});
+  return {words,used};
+}
+function optionsFor(wi){
+  const {w,c}=WORDS[wi];
+  return shuffle([w,...shuffle(BANK[c].filter(x=>x!==w)).slice(0,3)]);
+}
+const guessPts=(ms,limit)=>500+Math.round(500*Math.max(0,Math.min(1,1-ms/limit)));
+
+/* ================= TV (#host) ================= */
+let room=null,S=null,players=[],ANS=[],DONE=0,busy=false,pics={},paused=false,shown='';
+const nTeams=()=>S.teams.length;
+async function hostStart(){
+  $('#app').innerHTML='<div class="h"><div class="main"><h1>กำลังเตรียมห้อง…</h1></div></div>';
+  const code=ls('paint_host');
+  if(code){const {data,error}=await sb.from('paint_rooms').select('*').eq('code',code).maybeSingle();
+    if(error)return hostFail();
+    if(data){S=data.state;room=code}}
+  if(!room&&!await newRoom())return hostFail();
+  subscribe();await pull();renderHost();
+  setInterval(pull,2000);setInterval(tick,200);
+  addEventListener('keydown',e=>{if(!e.repeat&&['Space','Enter','ArrowRight','PageDown'].includes(e.code)){e.preventDefault();next()}});
+}
+function hostFail(){$('#app').innerHTML=`<div class="h"><div class="main"><h1>ต่อฐานข้อมูลไม่ได้</h1><div class="sub">ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้านี้ (${VERSION})</div></div></div>`}
+async function newRoom(){
+  for(let i=0;i<8;i++){
+    const code=String(Math.floor(1000+Math.random()*9000));
+    const st={phase:'lobby',step:'lobby',seq:1,t0:Date.now(),teams:['ทีม 1','ทีม 2','ทีม 3','ทีม 4'],used:[]};
+    const {error}=await sb.from('paint_rooms').insert({code,state:st});
+    if(!error){room=code;S=st;ls('paint_host',code);return true}
+  }
+  return false;
+}
+function subscribe(){
+  const f=debounce(pull,300),ch=sb.channel('paint-host-'+room);
+  ['paint_players','paint_answers'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'room_code=eq.'+room},f));
+  ch.subscribe();
+}
+async function push(patch){
+  const st={...S,...patch,seq:S.seq+1};
+  const {error}=await sb.from('paint_rooms').update({state:st,updated_at:new Date().toISOString()}).eq('code',room);
+  if(error){toast('บันทึกไม่สำเร็จ กด “ถัดไป” อีกครั้ง');throw error}
+  S=st;
+}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;top:1vw;transform:translateX(-50%);background:#b91c1c;padding:1vw 2vw;border-radius:1vw;font-size:2vw;z-index:9';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+/* ทำงานทีละอย่าง กันการกดซ้ำ/ตัวจับเวลาชนกัน */
+async function locked(f){if(busy)return;busy=true;try{await f()}catch(e){console.error(e)}finally{busy=false}}
+async function loadPlayers(){
+  const {data,error}=await sb.from('paint_players').select('*').eq('room_code',room).order('created_at').order('id');
+  if(!error)players=data;
+}
+let pulling=false;
+async function pull(){
+  if(!room||pulling)return;pulling=true;
+  try{
+    const step=S.step,r=S.r||0,idx=S.idx||0;
+    await loadPlayers();
+    if(step==='draw'||step==='gather'){
+      const {data}=await sb.from('paint_answers').select('player_id,done:value->done').eq('room_code',room).eq('game','draw').eq('round',r);
+      if(data&&S.step===step)DONE=data.filter(a=>a.done===true).length;
+      if(step==='draw'&&players.some(p=>S.words[p.id]==null))await locked(async()=>{if(S.step==='draw')await push(assignWords(players.map(p=>p.id),S.words,S.used))});
+    }else if(step==='show'){
+      const {data}=await sb.from('paint_answers').select('player_id,value,ms').eq('room_code',room).eq('game','guess').eq('round',keyOf(r,idx));
+      if(data&&S.step===step&&S.idx===idx)ANS=data;
+    }
+    updateHost();
+  }finally{pulling=false}
+}
+async function start(){
+  await loadPlayers();
+  if(players.length<2)return toast('ต้องมีผู้เล่นอย่างน้อย 2 คน');
+  const noTeam=players.filter(p=>p.team==null||p.team>=nTeams()).length;
+  if(noTeam&&!confirm(`ยังมี ${noTeam} คนไม่ได้เลือกทีม เริ่มเลยหรือไม่`))return;
+  await push({phase:'game',step:'intro',r:0,rounds:S.roundsPick||(players.length<=18?2:1),limit:players.length<=18?15000:20000,totals:{},last:{},t0:Date.now()});
+}
+async function startDraw(r){
+  DONE=0;pics={};
+  await loadPlayers();
+  const {words,used}=assignWords(players.map(p=>p.id),{},S.used);
+  await push({step:'draw',did:Date.now(),r,idx:0,words,used,queue:[],ans:null,opts:null,artist:null,counts:null,t0:Date.now()});
+}
+/* เก็บภาพเสร็จ → เรียงลำดับภาพที่มีเส้นจริง */
+async function buildQueue(){
+  const {data,error}=await sb.from('paint_answers').select('player_id,value').eq('room_code',room).eq('game','draw').eq('round',S.r);
+  if(error)return toast('โหลดภาพไม่สำเร็จ กด “ถัดไป” อีกครั้ง');
+  pics={};data.forEach(a=>{if(a.value.s&&a.value.s.length&&S.words[a.player_id]!=null)pics[a.player_id]=a.value.s});
+  const queue=shuffle(Object.keys(pics));
+  if(!queue.length){await finishRound();return}
+  await showPic(0,queue);
+}
+async function showPic(idx,queue){
+  paused=false;
+  const artist=queue[idx];
+  await push({step:'show',idx,queue,artist,opts:optionsFor(S.words[artist]),ans:null,counts:null,last:{},t0:Date.now()});
+  ANS=[];
+}
+async function reveal(){
+  const k=keyOf(S.r,S.idx),artist=S.artist,ans=S.opts.indexOf(WORDS[S.words[artist]].w);
+  const {data,error}=await sb.from('paint_answers').select('player_id,value,ms').eq('room_code',room).eq('game','guess').eq('round',k);
+  if(error)return toast('โหลดคำตอบไม่สำเร็จ กด “ถัดไป” อีกครั้ง');
+  const counts=[0,0,0,0],rows=[],last={};let right=0;
+  data.filter(a=>a.player_id!==artist).forEach(a=>{
+    if(counts[a.value.i]!=null)counts[a.value.i]++;
+    const ok=a.value.i===ans,pts=ok?guessPts(a.ms,S.limit):0;if(ok)right++;
+    last[a.player_id]=pts;rows.push({room_code:room,player_id:a.player_id,game:'guess',round:k,pts});
+  });
+  if(players.some(p=>p.id===artist)){last[artist]=right*ARTIST_PTS;rows.push({room_code:room,player_id:artist,game:'artist',round:k,pts:right*ARTIST_PTS})}
+  if(rows.length){const u=await sb.from('paint_points').upsert(rows,{onConflict:'room_code,player_id,game,round'});if(u.error)return toast('บันทึกคะแนนไม่สำเร็จ กด “ถัดไป” อีกครั้ง')}
+  const totals=await loadTotals();if(!totals)return toast('โหลดคะแนนไม่สำเร็จ กด “ถัดไป” อีกครั้ง');
+  await push({step:'reveal',ans,counts,right,last,totals,t0:Date.now()});
+}
+/* Supabase ส่งได้ครั้งละ 1,000 แถว ต้องดึงแบบแบ่งหน้า */
+async function loadTotals(){
+  const t={};
+  for(let from=0;;from+=1000){
+    const {data,error}=await sb.from('paint_points').select('id,player_id,pts').eq('room_code',room).order('id').range(from,from+999);
+    if(error)return null;
+    data.forEach(x=>t[x.player_id]=(t[x.player_id]||0)+x.pts);
+    if(data.length<1000)return t;
+  }
+}
+async function nextPic(){
+  if(S.idx+1<S.queue.length)await showPic(S.idx+1,S.queue);else await finishRound();
+}
+function teamRanking(){
+  return S.teams.map((name,i)=>{const m=players.filter(p=>p.team===i);
+    return {i,name,n:m.length,avg:m.length?Math.round(m.reduce((s,p)=>s+(S.totals[p.id]||0),0)/m.length):0}})
+    .filter(t=>t.n).sort((a,b)=>b.avg-a.avg||a.i-b.i);
+}
+const ranking=()=>players.map(p=>({...p,total:S.totals[p.id]||0})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+async function finishRound(){
+  await loadPlayers();
+  const totals=await loadTotals();if(!totals)return toast('โหลดคะแนนไม่สำเร็จ กด “ถัดไป” อีกครั้ง');
+  S.totals=totals;
+  await push({step:'scores',totals,teamRank:teamRanking().map(t=>t.i),rank:Object.fromEntries(ranking().map((p,i)=>[p.id,i+1])),n:players.length,t0:Date.now()});
+}
+async function advance(){
+  switch(S.step){
+    case 'lobby':return start();
+    case 'intro':return startDraw(0);
+    case 'draw':return push({step:'gather',t0:Date.now()});
+    case 'gather':return buildQueue();
+    case 'show':return reveal();
+    case 'reveal':return nextPic();
+    case 'scores':return S.r+1<S.rounds?startDraw(S.r+1):push({step:'final',phase:'final',t0:Date.now()});
+  }
+}
+async function next(){await locked(async()=>{const before=S.step+S.idx;await advance();if(before!==S.step+S.idx)renderHost()})}
+async function skipPic(){
+  if(S.step!=='show'&&S.step!=='reveal')return;
+  await locked(async()=>{
+    const d=await sb.from('paint_points').delete().eq('room_code',room).eq('round',keyOf(S.r,S.idx));
+    if(d.error)return toast('ข้ามไม่สำเร็จ ลองอีกครั้ง');
+    const t=await loadTotals();if(t)S.totals=t;
+    await nextPic();renderHost();
+  });
+}
+async function replay(){
+  if(!confirm('เล่นอีกรอบด้วยผู้เล่นเดิม? คะแนนทั้งหมดจะถูกล้าง'))return;
+  while(busy)await new Promise(r=>setTimeout(r,100));
+  await locked(async()=>{
+    const a=await sb.from('paint_answers').delete().eq('room_code',room);
+    const b=await sb.from('paint_points').delete().eq('room_code',room);
+    if(a.error||b.error)return toast('ล้างคะแนนไม่สำเร็จ ลองอีกครั้ง');
+    ANS=[];pics={};DONE=0;
+    await push({phase:'lobby',step:'lobby',r:0,idx:0,words:{},queue:[],totals:{},last:{},rank:null,teamRank:null,t0:Date.now()});
+    renderHost();
+  });
+}
+function freshRoom(){if(!confirm('สร้างห้องใหม่? ทุกคนต้องสแกน QR เข้าใหม่'))return;ls('paint_host',null);location.reload()}
+/* ตัวจับเวลา: ไปขั้นต่อไปเองเมื่อครบเวลา หรือทุกคนส่งแล้ว */
+function tick(){
+  if(!S)return;
+  const el=Date.now()-S.t0,bar=$('#tb'),cd=$('#cd');
+  const dur={draw:DRAW_MS,show:S.limit,reveal:REVEAL_MS}[S.step];
+  if(bar&&dur)bar.style.width=Math.max(0,100*(1-el/dur))+'%';
+  if(cd&&dur)cd.textContent=Math.ceil(Math.max(0,dur-el)/1000);
+  if(busy)return;
+  const guessers=players.filter(p=>p.id!==S.artist).length;
+  if((S.step==='draw'&&(el>=DRAW_MS+500||(players.length&&DONE>=players.length&&el>3000)))
+   ||(S.step==='gather'&&(el>=GATHER_MS||(DONE>=players.length&&el>1000)))
+   ||(S.step==='show'&&(el>=S.limit+1500||(ANS.length&&ANS.length>=guessers)))
+   ||(S.step==='reveal'&&!paused&&el>=REVEAL_MS))next();
+}
+/* ---------- TV views ---------- */
+function frame(inner){
+  const s=S.step,pic=s==='show'||s==='reveal';
+  const info=S.phase==='game'&&S.rounds>1?` · รอบ ${S.r+1}/${S.rounds}`:'';
+  return `<div class="h"><div class="hd"><span>🎨 จิตรกรนิ้วโป้ง${info}${pic?` · ภาพที่ ${S.idx+1}/${S.queue.length}`:''}</span><span>ห้อง ${room} · ผู้เล่น <span class="pn">${players.length}</span></span></div>
+  <div class="main">${inner}</div>
+  <div class="ctl"><span style="margin-right:auto">${VERSION}</span>
+  ${pic?'<button onclick="this.blur();skipPic()">⏭ ข้ามภาพนี้</button>':''}${s==='reveal'?`<button onclick="this.blur();paused=!paused;renderHost()">${paused?'▶ เล่นต่อ':'⏸ หยุดดู'}</button>`:''}
+  <button onclick="this.blur();replay()">🔁 เล่นอีกรอบ (ผู้เล่นเดิม)</button><button onclick="this.blur();freshRoom()">🆕 ห้องใหม่</button><button onclick="this.blur();next()">ถัดไป ▶</button></div></div>`;
+}
+function renderHost(){
+  const el=$('#app'),s=S.step;
+  if(s==='lobby')return lobbyView(el);
+  if(s==='intro')return el.innerHTML=frame(`<h1 style="font-size:9vw">🎨</h1><h1>จิตรกรนิ้วโป้ง</h1>
+    <div class="sub">ทุกคนได้คำลับคนละคำ วาดบนมือถือใน 90 วินาที ห้ามเขียนตัวหนังสือ</div>
+    <div class="sub">ทายถูกได้ 500–1,000 แต้ม ยิ่งเร็วยิ่งได้มาก</div>
+    <div class="sub">คนวาดได้ ${ARTIST_PTS} แต้ม ต่อคนที่ทายถูก 1 คน</div><div class="sub">เล่น ${S.rounds} รอบ</div>`);
+  if(s==='draw')return el.innerHTML=frame(`<h1>ดูคำลับบนมือถือ แล้ววาดเลย!</h1><h1 id="cd" style="font-size:12vw;color:var(--gold)">90</h1><div class="tbar"><i id="tb"></i></div><div class="sub" id="cnt">ส่งแล้ว ${DONE} / ${players.length}</div>`);
+  if(s==='gather')return el.innerHTML=frame(`<h1>หมดเวลา! กำลังเก็บภาพ…</h1><div class="sub" id="cnt">ส่งแล้ว ${DONE} / ${players.length}</div>`);
+  if(s==='show'||s==='reveal')return picView(el);
+  if(s==='scores')return scoresView(el);
+  return finalView(el);
+}
+function lobbyView(el){
+  const url=location.origin+location.pathname.replace(/index\.html$/,'')+'?r='+room;
+  const rounds=S.roundsPick?S.roundsPick+' รอบ':'อัตโนมัติ';
+  shown='';el.innerHTML=frame(`<div class="lobby"><div class="codebox"><div class="sub">สแกนเพื่อเข้าเล่น</div><div id="qr"></div><div class="sub">หรือใส่รหัสห้อง</div><div class="code">${room}</div><div class="sub" style="font-size:1.1vw;overflow-wrap:anywhere">${esc(url)}</div></div>
+   <div class="lright"><div class="set"><span>จำนวนทีม</span><button class="mini" onclick="setTeams(-1)">−</button><b>${nTeams()}</b><button class="mini" onclick="setTeams(1)">+</button><span style="margin-left:2vw">จำนวนรอบ</span><button class="mini" onclick="setRounds()">${rounds}</button></div>
+   <div class="sub" style="font-size:1.3vw">แตะชื่อทีมเพื่อเปลี่ยนชื่อ · แตะชื่อผู้เล่นเพื่อย้ายทีม</div><div class="board" id="board">${board()}</div></div></div>`);
+  if(window.QRCode)new QRCode($('#qr'),{text:url,width:600,height:600});
+}
+function board(){
+  const chip=p=>`<button class="nm" onclick="movePlayer('${p.id}')">${esc(p.name)}</button>`;
+  const none=players.filter(p=>p.team==null||p.team>=nTeams());
+  return S.teams.map((t,i)=>{const m=players.filter(p=>p.team===i);
+    return `<div class="col" style="border-color:${TCOL[i]}"><button class="th" style="color:${TCOL[i]}" onclick="renameTeam(${i})">${esc(t)} (${m.length})</button>${m.map(chip).join('')}</div>`}).join('')
+   +(none.length?`<div class="col" style="border-color:#555"><span>ยังไม่เลือกทีม (${none.length})</span>${none.map(chip).join('')}</div>`:'');
+}
+async function setTeams(d){
+  const n=Math.min(8,Math.max(2,nTeams()+d));if(n===nTeams())return;
+  const t=Array.from({length:n},(_,i)=>S.teams[i]||'ทีม '+(i+1));
+  await locked(async()=>{await push({teams:t});renderHost()});
+}
+async function renameTeam(i){
+  const v=(prompt('ชื่อทีม',S.teams[i])||'').trim().slice(0,20);if(!v)return;
+  const t=S.teams.slice();t[i]=v;await locked(async()=>{await push({teams:t});renderHost()});
+}
+async function setRounds(){const c=S.roundsPick||0;await locked(async()=>{await push({roundsPick:(c+1)%4});renderHost()})}
+async function movePlayer(id){
+  const p=players.find(x=>x.id===id);if(!p)return;
+  const team=p.team==null?0:(p.team+1)%nTeams();
+  p.team=team;updateHost();await sb.from('paint_players').update({team}).eq('id',id);
+}
+function updateHost(){
+  document.querySelectorAll('.pn').forEach(e=>e.textContent=players.length);
+  const b=$('#board');if(b){const h=board();if(h!==shown){b.innerHTML=h;shown=h}}
+
+  const c=$('#cnt');if(c)c.textContent=S.step==='show'?`ทายแล้ว ${ANS.length} / ${players.filter(p=>p.id!==S.artist).length}`:`ส่งแล้ว ${DONE} / ${players.length}`;
+}
+async function picView(el){
+  const rev=S.step==='reveal',a=players.find(p=>p.id===S.artist);
+  const opts=S.opts.map((t,i)=>`<div class="o c${i}${rev?(i===S.ans?' win':' dim'):''}">${SHAPES[i]} ${esc(t)}${rev?`<b>${S.counts[i]}</b>`:''}</div>`).join('');
+  const info=rev?`<div class="sub" style="color:var(--ink)">ฝีมือของ <b class="pts">${esc(a?a.name:'?')}</b> · ทายถูก ${S.right} คน (+${S.right*ARTIST_PTS})</div>`
+    :`<div class="sub">เหลือ <b id="cd"></b> วินาที · <span id="cnt">ทายแล้ว ${ANS.length} / ${players.filter(p=>p.id!==S.artist).length}</span></div>`;
+  el.innerHTML=frame(`<div class="stage"><canvas id="pic" width="600" height="600"></canvas><div class="side"><h1>${rev?'เฉลย!':'ภาพนี้คืออะไร?'}</h1>${opts}${info}<div class="tbar"><i id="tb"></i></div></div></div>`);
+  const id=S.artist,r=S.r;
+  if(!pics[id]){
+    const {data}=await sb.from('paint_answers').select('value').eq('room_code',room).eq('game','draw').eq('round',r).eq('player_id',id).maybeSingle();
+    if(data)pics[id]=data.value.s;
+  }
+  const cv=$('#pic');if(cv&&S.artist===id)drawStrokes(cv,pics[id]);
+}
+function teamRows(){
+  const R=teamRanking(),mx=Math.max(1,...R.map(t=>t.avg));
+  return R.map((t,k)=>`<div class="row"><span>${k+1}</span><span style="color:${TCOL[t.i]};font-weight:800">${esc(t.name)}</span><span class="t"><i style="width:${100*t.avg/mx}%;background:${TCOL[t.i]}"></i></span><span class="v">${t.avg}</span></div>`).join('');
+}
+function scoresView(el){
+  const R=ranking().slice(0,8),mx=Math.max(1,...R.map(p=>p.total));
+  el.innerHTML=frame(`<h1 style="font-size:3vw">คะแนนทีม (เฉลี่ยต่อคน)</h1><div class="lb">${teamRows()}</div><h1 style="font-size:2.4vw">นักวาดนักทาย 8 อันดับแรก</h1>
+   <div class="lb" style="gap:.2vw">${R.map((p,k)=>`<div class="row" style="font-size:1.6vw"><span>${k+1}</span><span>${esc(p.name)}</span><span class="t"><i style="width:${100*p.total/mx}%;background:var(--gold)"></i></span><span class="v">${p.total}</span></div>`).join('')}</div>`);
+}
+function finalView(el){
+  const R=ranking(),H=['17vw','22vw','14vw'],C=['#cbd5e1','#ffc83d','#d9975b'],M=['🥈','🥇','🥉'];
+  const pod=[R[1],R[0],R[2]].map((p,i)=>p?`<div style="height:${H[i]};background:${C[i]}">${M[i]}<br>${esc(p.name)}<small>${p.total} แต้ม</small></div>`:'').join('');
+  const top=teamRanking()[0];
+  el.innerHTML=frame(`<h1>${top?`🏆 ${esc(top.name)} ชนะ! 🏆`:'🏆 จบเกม 🏆'}</h1><div class="final"><div class="pod">${pod}</div><div class="lb">${teamRows()}<div class="sub" style="font-size:1.4vw">คะแนนทีม = เฉลี่ยต่อคน</div></div></div>`);
+}
+
+/* ================= มือถือ ================= */
+let me=null,curKey='',t0=0,loop=null,strokes=[],padRound=0,padDid=null,color=0,size=1,sent=false,dirty=false,saveT=null,picked={},saving=Promise.resolve();
+async function playerStart(){
+  const want=new URLSearchParams(location.search).get('r');
+  const saved=ls('paint_me');
+  if(saved){
+    const {data,error}=await sb.from('paint_players').select('*').eq('id',saved).maybeSingle();
+    if(error)return netFail();
+    if(data&&(!want||want===data.room_code)){me=data;room=data.room_code}
+  }
+  if(!me)return joinView();
+  await enter();
+}
+function netFail(){$('#app').innerHTML=`<div class="p"><div class="body"><div class="mid">ต่ออินเทอร์เน็ตไม่ได้</div><button class="pbtn" onclick="location.reload()">ลองใหม่</button></div></div>`}
+function joinView(msg,code,name){
+  const r=code??new URLSearchParams(location.search).get('r')??'';
+  $('#app').innerHTML=`<div class="p"><div class="body"><div class="big">🎨</div><h1 style="text-align:center;margin:0">จิตรกรนิ้วโป้ง</h1>
+   <input id="jc" inputmode="numeric" maxlength="4" placeholder="รหัสห้อง 4 หลัก" value="${esc(r)}">
+   <input id="jn" maxlength="20" placeholder="ชื่อเล่นของคุณ" value="${esc(name??ls('paint_name')??'')}">
+   <div class="mid err">${esc(msg||'')}</div>
+   <button class="pbtn" id="jb" onclick="join()">เข้าเล่น</button></div><div class="top"><span>${VERSION}</span></div></div>`;
+}
+async function join(){
+  const code=$('#jc').value.trim(),name=$('#jn').value.trim();
+  if(!/^\d{4}$/.test(code))return joinView('ใส่รหัสห้อง 4 หลัก',code,name);
+  if(!name)return joinView('ใส่ชื่อเล่นก่อนนะ',code,name);
+  $('#jb').disabled=true;
+  const {data:rm,error:e1}=await sb.from('paint_rooms').select('code').eq('code',code).maybeSingle();
+  if(e1)return joinView('เน็ตมีปัญหา ลองใหม่',code,name);
+  if(!rm)return joinView('ไม่พบห้องนี้',code,name);
+  const {data:ex}=await sb.from('paint_players').select('name').eq('room_code',code);
+  let nm=name,k=2;const used=(ex||[]).map(x=>x.name);while(used.includes(nm))nm=name+' '+(k++);
+  const {data,error}=await sb.from('paint_players').insert({room_code:code,name:nm}).select().single();
+  if(error)return joinView('เข้าห้องไม่สำเร็จ ลองใหม่',code,name);
+  me=data;room=code;ls('paint_me',me.id);ls('paint_name',name);history.replaceState(null,'','?r='+code);
+  await enter();
+}
+async function enter(){
+  const ch=sb.channel('paint-p-'+me.id);
+  ch.on('postgres_changes',{event:'*',schema:'public',table:'paint_rooms',filter:'code=eq.'+room},p=>apply(p.new.state));
+  ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'paint_players',filter:'id=eq.'+me.id},p=>setMe(p.new));
+  ch.subscribe();
+  await poll();setInterval(poll,2000);
+  wake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}else if(dirty)save(false)});
+}
+async function wake(){try{await navigator.wakeLock?.request('screen')}catch(e){}}
+async function poll(){
+  const [a,b]=await Promise.all([sb.from('paint_rooms').select('state').eq('code',room).maybeSingle(),sb.from('paint_players').select('*').eq('id',me.id).maybeSingle()]);
+  if(b.data)me=b.data;
+  if(a.data)apply(a.data.state);
+}
+function setMe(p){me=p;if(S)render()}
+let lastSeq=0;
+function apply(st){
+  if(!st||st.seq<lastSeq)return;
+  lastSeq=st.seq;const prev=S;S=st;
+  /* ออกจากช่วงวาด: ส่งภาพล่าสุดทันที */
+  if(prev&&prev.step==='draw'&&S.step!=='draw'&&S.phase==='game'&&!sent&&padDid===prev.did)finishDraw();
+  if(S.phase==='lobby'){clearTimeout(saveT);saveT=null;padDid=null;picked={};strokes=[];sent=false}
+  render();
+}
+function render(){
+  const s=S.step,word=S.words&&S.words[me.id];
+  const key=[s,S.r,S.idx,me.team,(S.teams||[]).join(),s==='draw'?word:''].join('|');
+  if(key===curKey)return;
+  const stepKey=[s,S.r,S.idx].join('|');
+  if(!curKey.startsWith(stepKey+'|'))t0=Date.now();
+  curKey=key;clearInterval(loop);
+  const el=$('#app');
+  if(me.team==null||me.team>=S.teams.length)return el.innerHTML=pframe(`<div class="mid">สวัสดี <b>${esc(me.name)}</b><br>เลือกทีมของคุณ</div><div class="teams">${S.teams.map((t,i)=>`<button style="background:${TCOL[i]}" onclick="pickTeam(${i})">${esc(t)}</button>`).join('')}</div>`);
+  if(s==='lobby')return el.innerHTML=pframe(`<div class="big">👋</div><div class="mid">เข้าห้องแล้ว!<br>รอพิธีกรเริ่มเกมนะ</div><div class="big" style="color:${TCOL[me.team]};font-size:40px">${esc(S.teams[me.team])}</div><button class="mid mute" style="background:none" onclick="pickTeam(null)">เปลี่ยนทีม</button>`);
+  if(s==='intro')return el.innerHTML=pframe(`<div class="big">🎨</div><div class="mid">เตรียมนิ้วโป้งให้พร้อม!<br>คุณจะได้คำลับคนละคำ<br>ห้ามเขียนตัวหนังสือลงในภาพ</div>`);
+  if(s==='draw')return drawView(el);
+  if(s==='gather')return el.innerHTML=pframe(`<div class="big">📮</div><div class="mid">ส่งภาพแล้ว ดูที่จอทีวีเลย</div>`);
+  if(s==='show')return guessView(el);
+  if(s==='reveal')return revealView(el);
+  if(s==='scores')return el.innerHTML=pframe(`<div class="big">📊</div><div class="mid">คุณอยู่อันดับ <b class="pts">${(S.rank||{})[me.id]||'-'}</b> จาก ${S.n}</div>`);
+  const rk=(S.rank||{})[me.id],tr=(S.teamRank||[]).indexOf(me.team)+1;
+  el.innerHTML=pframe(`<div class="big">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':'🎉'}</div><div class="mid">จบเกมแล้ว!<br>คุณได้ <b class="pts">${(S.totals||{})[me.id]||0}</b> แต้ม · อันดับ ${rk||'-'}<br>ทีมของคุณได้อันดับ <b class="pts">${tr||'-'}</b></div><div class="mid">สุขสันต์วันปีใหม่ 🎆</div>`);
+}
+function pframe(inner){
+  const t=me.team!=null&&me.team<S.teams.length?`<span class="tag" style="background:${TCOL[me.team]}">${esc(S.teams[me.team])}</span> `:'';
+  return `<div class="p"><div class="top"><span>${t}${esc(me.name)}</span><span><span class="pts">${(S.totals||{})[me.id]||0} แต้ม</span> · ${VERSION} · <a href="#" style="color:var(--mute)" onclick="leave();return false">ออก</a></span></div><div class="body">${inner}</div></div>`;
+}
+function leave(){if(!confirm('ออกจากห้องนี้?'))return;ls('paint_me',null);location.href=location.pathname}
+async function pickTeam(i){
+  const {error}=await sb.from('paint_players').update({team:i}).eq('id',me.id);
+  if(error)return alert('เลือกทีมไม่สำเร็จ ลองใหม่');
+  me={...me,team:i};render();
+}
+/* ---------- วาด ---------- */
+async function drawView(el){
+  const r=S.r,wi=S.words[me.id];
+  if(wi==null)return el.innerHTML=pframe(`<div class="big">⏳</div><div class="mid">กำลังรับคำลับ…</div>`);
+  if(padDid!==S.did){
+    padDid=S.did;padRound=r;strokes=[];sent=false;dirty=false;color=0;size=1;
+    const k=curKey;
+    const {data}=await sb.from('paint_answers').select('value').eq('player_id',me.id).eq('game','draw').eq('round',r).maybeSingle();
+    if(data&&!strokes.length){strokes=data.value.s||[];sent=!!data.value.done}
+    if(curKey!==k)return;
+  }
+  if(sent)return el.innerHTML=pframe(`<div class="big">✔</div><div class="mid">ส่งภาพแล้ว<br>รอเพื่อน ๆ นะ</div>`);
+  el.innerHTML=pframe(`<div class="word"><span>วาดคำว่า <b>${esc(WORDS[wi].w)}</b></span><b id="pt"></b></div><div class="bar"><i id="pb"></i></div>
+   <canvas id="pad" width="600" height="600"></canvas>
+   <div class="pal">${COLORS.slice(0,8).map((c,i)=>`<button id="col${i}" style="background:${c};${i?'':'box-shadow:0 0 0 1px #9aa5cf'}" onclick="setColor(${i})" aria-label="สี"></button>`).join('')}</div>
+   <div class="tools">${[8,14,22].map((d,i)=>`<button id="sz${i}" onclick="setSize(${i})" aria-label="ขนาดเส้น"><i style="width:${d}px;height:${d}px"></i></button>`).join('')}<button id="col8" onclick="setColor(8)">ยางลบ</button><button onclick="undo()">↩ ย้อน</button><button onclick="clearPad()">ล้าง</button></div>
+   <button class="pbtn" onclick="finishDraw()">ส่งภาพ ✔</button><div class="mid err" id="se"></div>`);
+  setColor(color);setSize(size);bindPad($('#pad'));
+  const step=()=>{const left=DRAW_MS-(Date.now()-t0),p=$('#pt'),b=$('#pb');if(p)p.textContent=Math.ceil(Math.max(0,left)/1000);if(b)b.style.width=Math.max(0,100*left/DRAW_MS)+'%';if(left<=1000&&!sent)finishDraw()};
+  step();loop=setInterval(step,200);
+}
+function bindPad(cv){
+  drawStrokes(cv,strokes);
+  const x=cv.getContext('2d');let cur=null,pid=null;
+  const at=e=>{const r=cv.getBoundingClientRect(),f=v=>Math.round(Math.max(0,Math.min(600,v)));return [f((e.clientX-r.left)*600/r.width),f((e.clientY-r.top)*600/r.height)]};
+  x.lineCap='round';x.lineJoin='round';
+  cv.onpointerdown=e=>{if(pid!==null||sent)return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}cur={c:color,w:size,p:at(e)};strokes.push(cur);drawOne(x,cur)};
+  cv.onpointermove=e=>{if(e.pointerId!==pid)return;const [a,b]=at(e),p=cur.p,n=p.length;if((a-p[n-2])**2+(b-p[n-1])**2<16)return;p.push(a,b);drawOne(x,{c:cur.c,w:cur.w,p:p.slice(n-2)})};
+  cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!==pid)return;pid=null;cur=null;changed()};
+}
+function setColor(i){color=i;for(let k=0;k<9;k++)$('#col'+k)?.classList.toggle('on',k===i)}
+function setSize(i){size=i;for(let k=0;k<3;k++)$('#sz'+k)?.classList.toggle('on',k===i)}
+function undo(){strokes.pop();drawStrokes($('#pad'),strokes);changed()}
+function clearPad(){if(!strokes.length||!confirm('ล้างภาพทั้งหมด?'))return;strokes=[];drawStrokes($('#pad'),strokes);changed()}
+/* บันทึกร่างเป็นระยะ เผื่อจอดับหรือหลุด */
+function changed(){dirty=true;if(!saveT)saveT=setTimeout(()=>{saveT=null;if(!sent)save(false)},3000)}
+function save(done){
+  const row={room_code:room,player_id:me.id,game:'draw',round:padRound,value:{s:strokes.slice(),done}};
+  dirty=false;
+  /* ส่งตามลำดับ ร่างเก่าจะไม่ทับภาพจริง */
+  return saving=saving.then(()=>sb.from('paint_answers').upsert(row,{onConflict:'room_code,player_id,game,round'}));
+}
+async function finishDraw(){
+  if(sent||padDid===null)return;sent=true;clearTimeout(saveT);saveT=null;
+  const {error}=await save(true);
+  if(error){sent=false;const e=$('#se');if(e)e.textContent='ส่งไม่สำเร็จ กดส่งอีกครั้ง';else setTimeout(finishDraw,1500);return}
+  if(S.step==='draw'){clearInterval(loop);$('#app').innerHTML=pframe(`<div class="big">✔</div><div class="mid">ส่งภาพแล้ว<br>รอเพื่อน ๆ นะ</div>`)}
+}
+/* ---------- ทาย ---------- */
+async function guessView(el){
+  if(S.artist===me.id)return el.innerHTML=pframe(`<div class="big">🖼️</div><div class="mid">นี่รูปของคุณ!<br>ลุ้นให้เพื่อนทายถูกนะ<br>ได้ ${ARTIST_PTS} แต้มต่อ 1 คน</div>`);
+  const k=keyOf(S.r,S.idx),pk=S.did+':'+k,key=curKey;
+  if(picked[pk]==null){
+    const {data}=await sb.from('paint_answers').select('value').eq('player_id',me.id).eq('game','guess').eq('round',k).maybeSingle();
+    if(data)picked[pk]=data.value.i;
+    if(curKey!==key)return;
+  }
+  const waiting=`<div class="big">✔</div><div class="mid">ส่งคำตอบแล้ว<br>รอเฉลยนะ</div>`;
+  if(picked[pk]!=null)return el.innerHTML=pframe(waiting);
+  el.innerHTML=pframe(`<div class="mid">ภาพบนจอคืออะไร?</div><div class="bar"><i id="pb"></i></div><div class="opts">${S.opts.map((t,i)=>`<button class="opt c${i}" onclick="guess(${i})">${SHAPES[i]} ${esc(t)}</button>`).join('')}</div><div class="mid err" id="se"></div>`);
+  loop=setInterval(()=>{const left=S.limit-(Date.now()-t0),b=$('#pb');if(b)b.style.width=Math.max(0,100*left/S.limit)+'%';if(left<=0){clearInterval(loop);el.innerHTML=pframe(`<div class="big">⌛</div><div class="mid">หมดเวลาแล้ว</div>`)}},100);
+}
+async function guess(i){
+  const k=keyOf(S.r,S.idx),ms=Date.now()-t0,key=curKey;
+  const pk=S.did+':'+k;if(picked[pk]!=null)return;picked[pk]=i;
+  const {error}=await sb.from('paint_answers').upsert({room_code:room,player_id:me.id,game:'guess',round:k,value:{i},ms},{onConflict:'room_code,player_id,game,round',ignoreDuplicates:true});
+  if(curKey!==key)return;
+  if(error){delete picked[pk];const e=$('#se');if(e)e.textContent='ส่งไม่สำเร็จ กดอีกครั้ง';return}
+  clearInterval(loop);$('#app').innerHTML=pframe(`<div class="big">✔</div><div class="mid">ส่งคำตอบแล้ว<br>รอเฉลยนะ</div>`);
+}
+function revealView(el){
+  const pts=(S.last||{})[me.id],ans=esc(S.opts[S.ans]);
+  if(S.artist===me.id)return el.innerHTML=pframe(`<div class="big">🎨</div><div class="mid">เพื่อนทายภาพคุณถูก ${S.right} คน</div><div class="big pts">+${pts||0}</div>`);
+  el.innerHTML=pframe(`<div class="big">${pts?'✅':'❌'}</div><div class="mid">คำตอบคือ <b class="pts">${ans}</b></div><div class="big pts">+${pts||0}</div>`);
+}
+
+if(location.hash==='#host')hostStart();else playerStart();
+addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
