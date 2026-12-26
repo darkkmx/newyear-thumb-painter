@@ -48,6 +48,13 @@ canvas{background:#fff;display:block}
 .board{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw;overflow:auto;min-height:0}
 .col{border:.2vw solid;border-radius:1vw;padding:.5vw;display:flex;flex-direction:column;gap:.3vw;text-align:center;font-size:1.6vw;font-weight:600;align-content:start}
 .col .nm{background:#222c55;border-radius:2vw;font-size:1.35vw;padding:.1vw .6vw;font-weight:400}
+.col .who{display:flex;gap:.25vw;align-items:stretch}.col .who .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.kick{background:#7f1d1d;border-radius:2vw;font-size:1.2vw;padding:0 .7vw;flex:none}
+#mgr{position:fixed;inset:0;background:#000c;z-index:8;display:flex;align-items:center;justify-content:center}
+.mbox{background:var(--card);border-radius:1.5vw;padding:2vw;width:80vw;max-height:88vh;display:flex;flex-direction:column;gap:1.2vw;font-size:1.8vw}
+.mlist{display:grid;grid-template-columns:repeat(4,1fr);gap:.7vw;overflow:auto;min-height:0}
+.mlist div{display:flex;justify-content:space-between;align-items:center;gap:.6vw;background:#222c55;border-radius:1vw;padding:.3vw .4vw .3vw 1vw;font-size:1.5vw;overflow-wrap:anywhere}
+.mlist .kick{padding:.3vw .9vw}
 .col .th{background:none;font-size:1.7vw;font-weight:800;overflow-wrap:anywhere}
 .stage{display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:center}
 .stage canvas{height:70vh;width:70vh;border-radius:1.5vw}
@@ -74,7 +81,7 @@ canvas{background:#fff;display:block}
 <script>
 'use strict';
 /* ================= CONFIG (แก้คำลับได้ที่นี่) ================= */
-const VERSION='v1';
+const VERSION='v2';
 const SB_URL='https://albvytarofqtxbtdjhlx.supabase.co';
 const SB_KEY='sb_publishable_c4iHi3ZRxbscY2YFJUUWAw_Je59_knw';
 const DRAW_MS=90000, GATHER_MS=5000, REVEAL_MS=7000, ARTIST_PTS=300;
@@ -313,6 +320,7 @@ function frame(inner){
   <div class="main">${inner}</div>
   <div class="ctl"><span style="margin-right:auto">${VERSION}</span>
   ${pic?'<button onclick="this.blur();skipPic()">⏭ ข้ามภาพนี้</button>':''}${s==='reveal'?`<button onclick="this.blur();paused=!paused;renderHost()">${paused?'▶ เล่นต่อ':'⏸ หยุดดู'}</button>`:''}
+  <button onclick="this.blur();openManager()">👥 ผู้เล่น</button>
   <button onclick="this.blur();replay()">🔁 เล่นอีกรอบ (ผู้เล่นเดิม)</button><button onclick="this.blur();freshRoom()">🆕 ห้องใหม่</button><button onclick="this.blur();next()">ถัดไป ▶</button></div></div>`;
 }
 function renderHost(){
@@ -333,11 +341,11 @@ function lobbyView(el){
   const rounds=S.roundsPick?S.roundsPick+' รอบ':'อัตโนมัติ';
   shown='';el.innerHTML=frame(`<div class="lobby"><div class="codebox"><div class="sub">สแกนเพื่อเข้าเล่น</div><div id="qr"></div><div class="sub">หรือใส่รหัสห้อง</div><div class="code">${room}</div><div class="sub" style="font-size:1.1vw;overflow-wrap:anywhere">${esc(url)}</div></div>
    <div class="lright"><div class="set"><span>จำนวนทีม</span><button class="mini" onclick="setTeams(-1)">−</button><b>${nTeams()}</b><button class="mini" onclick="setTeams(1)">+</button><span style="margin-left:2vw">จำนวนรอบ</span><button class="mini" onclick="setRounds()">${rounds}</button></div>
-   <div class="sub" style="font-size:1.3vw">แตะชื่อทีมเพื่อเปลี่ยนชื่อ · แตะชื่อผู้เล่นเพื่อย้ายทีม</div><div class="board" id="board">${board()}</div></div></div>`);
+   <div class="sub" style="font-size:1.3vw">แตะชื่อทีมเพื่อเปลี่ยนชื่อ · แตะชื่อผู้เล่นเพื่อย้ายทีม · กด ✕ เพื่อเอาออกจากห้อง</div><div class="board" id="board">${board()}</div></div></div>`);
   if(window.QRCode)new QRCode($('#qr'),{text:url,width:600,height:600});
 }
 function board(){
-  const chip=p=>`<button class="nm" onclick="movePlayer('${p.id}')">${esc(p.name)}</button>`;
+  const chip=p=>`<div class="who"><button class="nm" onclick="movePlayer('${p.id}')">${esc(p.name)}</button><button class="kick" onclick="removePlayer('${p.id}')" aria-label="เอาออก">✕</button></div>`;
   const none=players.filter(p=>p.team==null||p.team>=nTeams());
   return S.teams.map((t,i)=>{const m=players.filter(p=>p.team===i);
     return `<div class="col" style="border-color:${TCOL[i]}"><button class="th" style="color:${TCOL[i]}" onclick="renameTeam(${i})">${esc(t)} (${m.length})</button>${m.map(chip).join('')}</div>`}).join('')
@@ -358,7 +366,44 @@ async function movePlayer(id){
   const team=p.team==null?0:(p.team+1)%nTeams();
   p.team=team;updateHost();await sb.from('paint_players').update({team}).eq('id',id);
 }
+/* ---------- เอาผู้เล่นออกจากห้อง ---------- */
+function managerList(){
+  return players.map(p=>`<div><span>${esc(p.name)}</span><button class="kick" onclick="removePlayer('${p.id}')">เอาออก</button></div>`).join('')||'<span class="mute">ยังไม่มีผู้เล่น</span>';
+}
+let mgrShown='';
+function openManager(){
+  closeManager();
+  const d=document.createElement('div');d.id='mgr';mgrShown=managerList();
+  d.innerHTML=`<div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center"><span>ผู้เล่นในห้อง</span><button class="mini" onclick="closeManager()">ปิด</button></div><div class="mlist" id="mlist">${mgrShown}</div></div>`;
+  document.body.appendChild(d);
+}
+function closeManager(){$('#mgr')?.remove()}
+async function removePlayer(id){
+  const p=players.find(x=>x.id===id);
+  if(!p||!confirm(`เอา “${p.name}” ออกจากห้อง? คะแนนของคนนี้จะถูกลบ`))return;
+  while(busy)await new Promise(r=>setTimeout(r,100));
+  await locked(async()=>{
+    const current=(S.step==='show'||S.step==='reveal')&&S.artist===id;
+    /* ภาพของคนที่ถูกเอาออกกำลังโชว์อยู่: ยกเลิกคะแนนของภาพนั้น */
+    if(current){const d=await sb.from('paint_points').delete().eq('room_code',room).eq('round',keyOf(S.r,S.idx));if(d.error)return toast('เอาออกไม่สำเร็จ ลองอีกครั้ง')}
+    const {error}=await sb.from('paint_players').delete().eq('id',id);
+    if(error)return toast('เอาออกไม่สำเร็จ ลองอีกครั้ง');
+    players=players.filter(x=>x.id!==id);ANS=ANS.filter(a=>a.player_id!==id);delete pics[id];
+    if(S.phase==='game'||S.phase==='final'){
+      const totals=await loadTotals();if(totals)S.totals=totals;
+      const patch={totals:S.totals};
+      /* ตัดภาพที่ยังไม่ได้โชว์ของคนนี้ออกจากคิว */
+      if(S.queue)patch.queue=S.queue.filter((a,i)=>i<=S.idx||a!==id);
+      if(S.step==='scores'||S.step==='final')Object.assign(patch,{teamRank:teamRanking().map(t=>t.i),rank:Object.fromEntries(ranking().map((x,i)=>[x.id,i+1])),n:players.length});
+      await push(patch);
+      if(current)await nextPic();
+    }
+    renderHost();
+  });
+  updateHost();
+}
 function updateHost(){
+  const m=$('#mlist');if(m){const h=managerList();if(h!==mgrShown){m.innerHTML=h;mgrShown=h}}
   document.querySelectorAll('.pn').forEach(e=>e.textContent=players.length);
   const b=$('#board');if(b){const h=board();if(h!==shown){b.innerHTML=h;shown=h}}
 
@@ -394,7 +439,7 @@ function finalView(el){
 }
 
 /* ================= มือถือ ================= */
-let me=null,curKey='',t0=0,loop=null,strokes=[],padRound=0,padDid=null,color=0,size=1,sent=false,dirty=false,saveT=null,picked={},saving=Promise.resolve();
+let pollT=null,me=null,curKey='',t0=0,loop=null,strokes=[],padRound=0,padDid=null,color=0,size=1,sent=false,dirty=false,saveT=null,picked={},saving=Promise.resolve();
 async function playerStart(){
   const want=new URLSearchParams(location.search).get('r');
   const saved=ls('paint_me');
@@ -435,19 +480,28 @@ async function enter(){
   ch.on('postgres_changes',{event:'*',schema:'public',table:'paint_rooms',filter:'code=eq.'+room},p=>apply(p.new.state));
   ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'paint_players',filter:'id=eq.'+me.id},p=>setMe(p.new));
   ch.subscribe();
-  await poll();setInterval(poll,2000);
-  wake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();poll()}else if(dirty)save(false)});
+  pollT=setInterval(poll,2000);await poll();
+  wake();document.onvisibilitychange=()=>{if(!me)return;if(!document.hidden){wake();poll()}else if(dirty)save(false)};
 }
 async function wake(){try{await navigator.wakeLock?.request('screen')}catch(e){}}
 async function poll(){
   const [a,b]=await Promise.all([sb.from('paint_rooms').select('state').eq('code',room).maybeSingle(),sb.from('paint_players').select('*').eq('id',me.id).maybeSingle()]);
+  if(!me)return;
+  if(!b.error&&!b.data)return removed();
   if(b.data)me=b.data;
   if(a.data)apply(a.data.state);
 }
-function setMe(p){me=p;if(S)render()}
+function removed(){
+  const code=room;
+  clearInterval(pollT);clearInterval(loop);clearTimeout(saveT);saveT=null;sb.removeAllChannels?.();
+  me=null;S=null;curKey='';lastSeq=0;padDid=null;strokes=[];sent=false;dirty=false;picked={};
+  ls('paint_me',null);
+  joinView('พิธีกรนำคุณออกจากห้องแล้ว',code);
+}
+function setMe(p){if(!me)return;me=p;if(S)render()}
 let lastSeq=0;
 function apply(st){
-  if(!st||st.seq<lastSeq)return;
+  if(!me||!st||st.seq<lastSeq)return;
   lastSeq=st.seq;const prev=S;S=st;
   /* ออกจากช่วงวาด: ส่งภาพล่าสุดทันที */
   if(prev&&prev.step==='draw'&&S.step!=='draw'&&S.phase==='game'&&!sent&&padDid===prev.did)finishDraw();
